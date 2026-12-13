@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OtoTakip - Araç Bakım Sistemi</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  background: #10141d;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+}
+.container { max-width: 650px; margin: auto; }
+header { padding: 20px 0; }
+h1 { color: #52b5ff; margin-bottom: 8px; }
+.subtitle { color: #9ba8b8; }
+.card {
+  background: #1b2432;
+  padding: 18px;
+  border-radius: 14px;
+  margin: 16px 0;
+}
+input, select, button {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  border-radius: 8px;
+  border: 1px solid #39475b;
+  background: #111a27;
+  color: white;
+  font-size: 15px;
+}
+button {
+  background: #1689e8;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+.record {
+  background: #263447;
+  padding: 14px;
+  margin: 10px 0;
+  border-radius: 10px;
+}
+.delete { background: #c83d48; }
+small { color: #aab8ca; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <h1>OTO TAKİP</h1>
+  <p class="subtitle">Araç bakım ve servis takip sistemi</p>
+</header>
+
+<div class="card">
+  <h2>Yeni Bakım Kaydı</h2>
+  <form id="form">
+    <input id="vehicle" placeholder="Araç adı (Örn: Fiat Doblo)" required>
+    <select id="type">
+      <option value="Motor yağı değişimi">Motor yağı değişimi</option>
+      <option value="Filtre değişimi">Filtre değişimi</option>
+      <option value="Lastik bakımı">Lastik bakımı</option>
+      <option value="Fren bakımı">Fren bakımı</option>
+      <option value="Genel bakım">Genel bakım</option>
+    </select>
+    <input id="km" type="number" placeholder="Kilometre" required>
+    <input id="date" type="date" required>
+    <input id="cost" type="number" placeholder="Masraf (TL)">
+    <button type="submit">Bakım Kaydet</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Bakım Geçmişi</h2>
+  <div id="records"></div>
+</div>
+</div>
+
+<script>
+const form = document.getElementById("form");
+const records = document.getElementById("records");
+
+let data = JSON.parse(localStorage.getItem("otoBakim")) || [];
+
+function render() {
+  records.innerHTML = "";
+
+  if (data.length === 0) {
+    records.textContent = "Henüz bakım kaydı bulunmuyor.";
+    return;
+  }
+
+  data.forEach((item, index) => {
+    const card = document.createElement("div");
+    card.className = "record";
+
+    const title = document.createElement("h3");
+    title.textContent = item.vehicle;
+
+    const info = document.createElement("p");
+    info.textContent = item.type + " | " + item.km + " km";
+
+    const detail = document.createElement("small");
+    detail.textContent = item.date + " | " + item.cost + " TL";
+
+    const del = document.createElement("button");
+    del.className = "delete";
+    del.textContent = "Kaydı Sil";
+    del.onclick = () => {
+      data.splice(index, 1);
+      save();
+    };
+
+    card.append(title, info, detail, del);
+    records.appendChild(card);
+  });
+}
+
+function save() {
+  localStorage.setItem("otoBakim", JSON.stringify(data));
+  render();
+}
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  data.unshift({
+    vehicle: document.getElementById("vehicle").value,
+    type: document.getElementById("type").value,
+    km: document.getElementById("km").value,
+    date: document.getElementById("date").value,
+    cost: document.getElementById("cost").value || 0
+  });
+
+  save();
+  form.reset();
+});
+
+render();
+</script>
+</body>
+</html>
